@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="One Day">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Until I See You Again</title>
+<meta name="claude:search" content="A recovery-focused digital advent calendar with 27 doors from December 15 to January 10, each unlocking on its date with a note, a small recovery task, question or coupon, shareable as an image. A Today tab has a sober day counter with milestone chips, money saved, a morning pledge and an evening check-in with feelings, cravings, HALT triggers and support tags. A Toolkit tab has a craving wave timer, box breathing, coping moves, reasons why and a recovery timeline. Like a sobriety tracker app mixed with an advent calendar.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--hand:Caveat,cursive;--ui:Nunito,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:17px/1.6 var(--ui);overflow-x:clip;background:#0b1430;color:#f3f1ff}
+h1,h2,h3{font-family:var(--hand);font-weight:700;line-height:1.05}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ff8fbf;outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+.hide{display:none!important}
+.btn{min-height:44px;padding:0 20px;border:0;border-radius:99px;background:#ff8fbf;color:#2a0f1f;font-weight:800}
+.btn.ghost{background:transparent;border:2px solid currentColor;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:44px 0 0;text-align:center;background:radial-gradient(1px 1px at 12% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 70%,#fff,transparent),radial-gradient(1px 1px at 55% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 60%,#fff,transparent),radial-gradient(1px 1px at 90% 15%,#fff,transparent),linear-gradient(#0b1430,#1b2456)}
+header h1{font-size:clamp(46px,9vw,78px);margin:0}
+header p{margin:8px auto 0;max-width:34em;color:#d6d3f5}
+.lead span{display:block}
+@media(max-width:480px){.lead{font-size:15px}}
+#today{display:inline-block;margin-top:16px;padding:8px 18px;border-radius:99px;background:#ff8fbf;color:#2a0f1f;font-weight:800}
+#ownerBar{margin:14px auto 0;max-width:640px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.08);font-size:15px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+#ownerBar button{min-height:40px;padding:0 16px;border-radius:99px;border:1px solid #ff8fbf;background:transparent;font-weight:700}
+nav{display:flex;justify-content:center;gap:6px;margin-top:26px}
+nav a{min-height:48px;display:flex;align-items:center;padding:0 clamp(12px,4vw,24px);border-radius:14px 14px 0 0;color:#d6d3f5;text-decoration:none;font-weight:800;background:rgba(255,255,255,.06)}
+nav a[aria-current=page]{background:#151d44;color:#fff}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Until I see you again</h1>
+    <p class="lead"><span>One day at a time.</span><span>Check in each night.</span><span>And a little door from me each week.</span></p>
+    <div id="today"></div>
+    <div id="ownerBar"><span id="ownerMsg"></span><button id="asHim">See it as he will</button></div>
+  </div>
+  <nav><a href="#checkin" id="tabChk">Today</a><a href="#toolkit" id="tabTool">Toolkit</a><a href="#calendar" id="tabCal">Advent</a></nav>
+</header>
+
+<style>
+#prog{background:#151d44;padding:26px 0 30px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px}
+.stat{background:rgba(255,255,255,.06);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font:700 40px/1.05 var(--hand);color:#ff8fbf}
+.stat span{font-size:14px;color:#c9c5f2}
+.bar{height:14px;border-radius:99px;background:rgba(255,255,255,.12);margin:18px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8322a,#ff8fbf,#6ff2c8,#ffb08a);transition:width .6s}
+.barlbl{font-size:14px;color:#c9c5f2;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mile{margin-top:16px;padding:16px;border-radius:12px;background:#6ff2c8;color:#0a1d21}
+.mile b{display:block;font:700 34px/1.1 var(--hand)}
+.mile p{margin:4px 0 10px}
+.mile .btn{background:#0a1d21;color:#6ff2c8}
+.slip{margin-top:14px;padding:16px;border-radius:12px;background:rgba(255,255,255,.08);text-align:left}
+.slip p{margin:0 0 8px}
+.hometip{margin-top:16px;padding:12px 14px;border-radius:12px;border:1px dashed rgba(255,255,255,.3);font-size:15px}
+.hometip .btn{margin-top:8px}
+.sosfab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;min-height:48px;display:flex;align-items:center;padding:0 18px;border-radius:99px;background:#ff8fbf;color:#2a0f1f;font-weight:800;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.sosfab.hide{display:none}
+#viewTool textarea{width:100%;min-height:80px;border-radius:10px;border:1px solid rgba(255,255,255,.3);padding:10px;font-size:16px;background:rgba(255,255,255,.08)}
+.ptitle{font-size:clamp(36px,8vw,48px);margin:0 0 14px}
+.pblock{margin-top:26px}
+.pblock h3{margin:0 0 4px;font-size:30px}
+.phint{margin:0 0 12px;font-size:14px;color:#c9c5f2}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:420px}
+.cal div{aspect-ratio:1;border-radius:8px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:12px;color:#1a0a14;position:relative;font-weight:800}
+.cal div.empty{background:transparent}
+.cal div.fut{background:transparent;border:1px dashed rgba(255,255,255,.15);color:#a9a6cf}
+.cal div.pl::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #1a0a14}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:13px;color:#c9c5f2}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.cbars{display:flex;align-items:flex-end;gap:4px;height:120px;border-bottom:1px solid rgba(255,255,255,.2)}
+.cbars div{flex:1;min-width:0;background:#ff8fbf;border-radius:4px 4px 0 0;position:relative}
+.cbars div span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:#a9a6cf;white-space:nowrap}
+.hrow2{display:grid;grid-template-columns:9em minmax(0,1fr) 2.5em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.hrow2 .b{height:12px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.hrow2 .b i{display:block;height:100%;background:#6ff2c8}
+.hrow2 b{text-align:right;color:#ff8fbf}
+.how{font-size:14px;color:#c9c5f2;margin-top:14px}
+</style>
+<div id="viewCal" class="hide">
+
+
+<style>
+.week{padding:42px 0 50px;position:relative;overflow:hidden}
+.week h2{margin:0 0 4px;font-size:clamp(36px,7vw,52px)}
+.week .sub{margin:0 0 22px;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(130px,100%),1fr));gap:14px}
+.door{position:relative;aspect-ratio:1;border:0;padding:0;background:transparent;transition:transform .2s;overflow:hidden;isolation:isolate}
+.door:not(:disabled):hover{transform:translateY(-3px)}
+.door .in,.door .flap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:inherit}
+.door .in{font-weight:800;font-size:14px}
+.door .in b{font:700 36px/1 var(--hand)}
+.door .flap{transform-origin:left center;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.door.open .flap{transform:perspective(500px) rotateY(-62deg);filter:brightness(.85)}
+.door.open .in{padding-left:34%}
+.door .n{font:700 50px/1 var(--hand)}
+.door .m{font-size:13px;opacity:.8}
+.door .s{font-size:14px}
+.door:disabled{cursor:not-allowed;opacity:.55}
+.door.today:not(.open){animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.cozy{background:#1f3b2d;color:#f7efe2}
+.cozy .door{border-radius:6px}
+.cozy .in{background:#2a1410;color:#f7efe2;box-shadow:inset 0 0 0 3px #b8322a}
+.cozy .flap{background:#f7efe2;color:#3b1a14;box-shadow:0 4px 0 #b8322a}
+.snow{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.7;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh)}}
+.starry{background:radial-gradient(1px 1px at 8% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 12%,#fff,transparent),radial-gradient(1px 1px at 66% 80%,#fff,transparent),radial-gradient(2px 2px at 85% 40%,#ffe9f3,transparent),linear-gradient(#1b2456,#0b1430);color:#f3f1ff}
+.starry .door{border-radius:50%}
+.starry .in{background:radial-gradient(#ff8fbf55,#0b1430 70%);color:#fff;border:1px solid #ff8fbf}
+.starry .flap{background:#1b2456;color:#fff;border:1px solid rgba(255,255,255,.35)}
+.starry .door.today .flap{box-shadow:0 0 24px #ff8fbf}
+.pixel{background:#12333a;color:#c9fff1}
+.pixel .door{border-radius:0}
+.pixel .in{background:#0a1d21;color:#6ff2c8;box-shadow:inset 0 0 0 4px #6ff2c8}
+.pixel .flap{background:#ff5fa2;color:#1a0a14;box-shadow:inset -5px -5px 0 #b8326d,inset 5px 5px 0 #ff9cc8,0 0 0 4px #1a0a14}
+.ticket{background:linear-gradient(180deg,#3a1240 0%,#c2405a 55%,#ff9a5c 100%);color:#fff4ea}
+.ticket .grid{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr))}
+.ticket .door{aspect-ratio:2/1;border-radius:10px}
+.ticket .in{background:#3a1240;color:#fff4ea;flex-direction:row;gap:12px}
+.ticket .flap{flex-direction:row;justify-content:space-between;padding:0 18px;background:#fff4ea;color:#3a1240;border-right:3px dashed #c2405a;box-shadow:0 6px 0 rgba(58,18,64,.35)}
+.ticket .door .m{font-weight:800;color:#c2405a;opacity:1}
+.sun{position:absolute;right:-60px;bottom:-90px;width:260px;height:260px;border-radius:50%;background:#ffcf6b;opacity:.55;pointer-events:none}
+</style>
+<main id="weeks"></main>
+</div>
+
+<style>
+#viewChk{background:#151d44;padding:28px 0 50px}
+.ck{max-width:720px;margin:0 auto}
+.dayc{text-align:center;padding:20px;border-radius:16px;background:linear-gradient(135deg,#1f3b2d,#1b2456)}
+.dayc .big{font:700 clamp(64px,16vw,110px)/1 var(--hand);color:#ff8fbf}
+.dayc p{margin:6px 0 0;color:#d6d3f5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.chip{padding:6px 12px;border-radius:99px;border:2px dashed rgba(255,255,255,.3);font-size:14px;color:#a9a6cf}
+.chip.got{border:2px solid #6ff2c8;color:#fff;background:rgba(111,242,200,.15);font-weight:800}
+.q{margin-top:22px}
+.q h3{margin:0 0 8px;font-size:30px}
+.q .hint{font-size:14px;color:#c9c5f2;margin:0 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid rgba(255,255,255,.3);background:transparent;font-weight:700}
+.opt.add{border-style:dashed;color:#c9c5f2}
+.addf{display:inline-flex;gap:6px;flex-wrap:wrap}
+.addf input{min-height:44px;border-radius:99px;border:2px solid #ff8fbf;background:rgba(255,255,255,.08);padding:0 14px;font-size:16px;width:12em}
+.opt[aria-pressed=true]{background:#ff8fbf;border-color:#ff8fbf;color:#2a0f1f}
+input[type=range]{width:100%;accent-color:#ff8fbf;height:44px}
+.rng{display:flex;justify-content:space-between;font-size:13px;color:#c9c5f2}
+.ck textarea,.ck input[type=date]{width:100%;min-height:48px;border-radius:10px;border:1px solid rgba(255,255,255,.3);padding:10px;font-size:16px;background:rgba(255,255,255,.08)}
+.jft{margin-top:22px;padding:16px 18px;border-radius:12px;background:rgba(255,143,191,.12);font:600 26px/1.25 var(--hand)}
+.jft .by{display:block;margin-top:8px;font:700 14px/1.4 var(--ui);color:#c9c5f2}
+.jft small{display:block;font:700 13px var(--ui);color:#ff8fbf;margin-bottom:4px}
+.save{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+details{margin-top:22px;border-radius:12px;background:rgba(255,255,255,.06);padding:4px 16px}
+summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+details ul{margin:0 0 14px;padding-left:20px}
+details li{margin-bottom:8px}
+.help{margin-top:16px;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.2);font-size:15px}
+.help b{color:#ff8fbf}
+.hist{margin-top:22px}
+.hist h3{margin:0 0 8px;font-size:30px}
+.hrow{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1);font-size:15px}
+.hrow b{color:#ff8fbf}
+.priv{font-size:13px;color:#a9a6cf;margin-top:10px}
+.saved{margin-top:12px;font:700 30px var(--hand);color:#6ff2c8}
+.setrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:12px;font-size:14px}
+.setrow input{width:7em;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);padding:0 10px;font-size:16px}
+.btn.small{min-height:40px;font-size:14px;padding:0 14px}
+.pledge{margin-top:22px;padding:20px;border-radius:16px;background:#ff8fbf;color:#2a0f1f;text-align:center}
+.pledge small{display:block;font-weight:800;font-size:13px}
+.pledge .pl{font:700 clamp(30px,7vw,40px)/1.1 var(--hand);margin:6px 0 14px}
+.pledge .btn{background:#2a0f1f;color:#ff8fbf}
+.pledge.done .btn{display:none}
+.note2{margin:10px 0 0;font-weight:700;font-size:15px}
+.task{margin-top:22px;padding:20px;border-radius:16px;background:#f7efe2;color:#3b1a14}
+.task small{display:block;font-weight:800;font-size:13px;color:#b8322a}
+.task .tk{font:500 25px/1.3 var(--hand);white-space:pre-wrap;margin:6px 0 10px}
+.task .box{background:rgba(0,0,0,.06)}
+.sec{font-size:clamp(36px,8vw,48px);margin:34px 0 0}
+#viewTool{background:#151d44;padding:28px 0 50px}
+.tcard{margin-top:22px;padding:20px;border-radius:16px;background:rgba(255,255,255,.06)}
+.tcard h3{margin:0 0 6px;font-size:34px}
+.tcard p{margin:0 0 12px;color:#d6d3f5}
+.sos{background:linear-gradient(135deg,#3a1240,#1b2456);text-align:center}
+.timer{font:700 clamp(64px,18vw,110px)/1 var(--hand);color:#ff8fbf;margin:8px 0}
+.tbar{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:8px 0 12px}
+.tbar i{display:block;height:100%;width:0;background:#6ff2c8;transition:width 1s linear}
+.tip{min-height:3em;font-size:16px}
+.breath{display:grid;place-items:center;margin:16px auto;width:200px;height:200px}
+.ball{width:90px;height:90px;border-radius:50%;background:radial-gradient(#ff8fbf,#b8326d);display:grid;place-items:center;font-weight:800;color:#2a0f1f;transition:transform 4s ease-in-out}
+.ball.big{transform:scale(2)}
+.lst{list-style:none;margin:0 0 12px;padding:0}
+.lst li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid rgba(255,255,255,.1)}
+.lst li button{min-width:44px;min-height:44px;border:0;border-radius:99px;background:rgba(255,255,255,.08)}
+.addrow{display:flex;gap:8px}
+.addrow input{flex:1;min-height:48px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);padding:0 12px;font-size:16px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1)}
+.tl li b{color:#6ff2c8}
+.tl li.now b{color:#ff8fbf}
+</style>
+<section id="viewChk">
+  <div class="wrap ck">
+    <div class="dayc">
+      <div id="noStart">
+        <p>When was your day one?</p>
+        <div class="save" style="justify-content:center"><input type="date" id="startIn" style="max-width:220px"><button class="btn" id="startSave">Start counting</button></div>
+      </div>
+      <div id="hasStart" class="hide">
+        <div class="big" id="dayN">Day 1</div>
+        <p id="dayMsg"></p>
+        <div class="chips" id="chips"></div>
+        <div class="saved" id="saved"></div>
+        <div class="mile hide" id="mile"><b id="mileT"></b><p>That's a real milestone. Take a second to feel it.</p><button class="btn" id="mileShare">Send it to Sandra</button></div>
+        <div class="setrow"><button class="btn ghost small" id="spendEdit">Money saved</button><button class="btn ghost small" id="slipBtn">Had a slip?</button><button class="btn ghost small" id="startEdit">Fix the date</button></div>
+        <div class="slip hide" id="slipBox">
+          <p><b>A slip doesn't erase what you've done.</b></p>
+          <p id="slipMsg"></p>
+          <p>Be kind to yourself, tell someone you trust, and look at what led up to it. Then start again.</p>
+          <div class="setrow"><button class="btn small" id="slipYes">Start again today</button><button class="btn ghost small" id="slipNo">Not now</button></div>
+        </div>
+        <div class="setrow hide" id="spendRow"><label for="spendIn">About how much did drinking cost you a day? $</label><input type="number" id="spendIn" min="0" step="1" inputmode="decimal"><button class="btn small" id="spendSave">Save</button></div>
+      </div>
+    </div>
+
+    <div class="hometip hide" id="homeTip"><b>Tip:</b> add this to your home screen so it opens like an app. Tap the Share button in Safari, then Add to Home Screen. <button class="btn ghost small" id="homeTipX">Got it</button></div>
+
+    <div class="pledge hide" id="pledgeBox">
+      <small>Morning pledge</small>
+      <p class="pl">Just for today, I'm staying sober.</p>
+      <button class="btn" id="pledgeBtn">I pledge</button>
+      <p class="note2" id="pledgeMsg"></p>
+    </div>
+
+    <div class="task hide" id="taskBox">
+      <small>Today's task</small>
+      <div class="tk" id="taskText"></div>
+      <div class="box hide" id="taskQ"><b>Question</b><span id="taskQt"></span></div>
+      <div class="box hide" id="taskC"><b>Try this</b><span id="taskCt"></span></div>
+      <label class="chk"><input type="checkbox" id="taskCk"> Done</label>
+    </div>
+
+    <div class="jft"><small>Just for today</small><span id="jft"></span><span class="by" id="jftBy"></span></div>
+
+    <h2 class="sec">Evening check-in</h2>
+    <div class="q"><h3>How did today go?</h3><div class="opts" id="rate"></div></div>
+
+    <div class="q"><h3>How are you feeling?</h3><div class="opts" id="mood"></div></div>
+
+    <div class="q"><h3>Cravings today</h3><input type="range" id="crave" min="0" max="10" value="0"><div class="rng"><span>none</span><span id="craveV">0</span><span>really strong</span></div></div>
+
+    <div class="q"><h3>HALT check</h3><p class="hint">Hungry, Angry, Lonely, Tired, and other triggers. Cravings often hide behind one of these. Anything that's a yes, take care of that first.</p><div class="opts" id="halt"></div></div>
+
+    <div class="q"><h3>What kind of support do you need?</h3><div class="opts" id="supp"></div></div>
+
+    <div class="q"><h3>What are you grateful for today?</h3><textarea id="grat" placeholder="One thing, or a few."></textarea></div>
+
+    <div class="q"><h3>One win from today</h3><textarea id="win" placeholder="Big or tiny. Drank water counts."></textarea></div>
+
+    <div class="save"><button class="btn" id="ckSave">Save check-in</button><button class="btn ghost hide" id="ckShare">Send it to Sandra</button><span id="ckStatus" style="font-size:14px"></span></div>
+    <p class="priv" id="privNote">Your check-ins are private to you. Nobody sees them unless you send one.</p>
+
+    <details class="hide">
+      <summary>When a craving hits</summary>
+      <ul>
+        <li><b>Ride the wave.</b> Cravings rise, peak and fade, usually within 15 to 30 minutes. Set a timer and wait it out.</li>
+        <li><b>Play the tape forward.</b> Picture the whole night, not just the first drink. How does tomorrow morning feel?</li>
+        <li><b>HALT.</b> Eat something, drink water, text someone, or rest.</li>
+        <li><b>Change the scene.</b> A walk, a shower, a different room.</li>
+        <li><b>Text me.</b> Anytime. Even just a "hey."</li>
+      </ul>
+    </details>
+    
+
+    <div class="hist"><h3>Your check-ins</h3><div id="hist"><p class="priv">None yet.</p></div></div>
+  </div>
+</section>
+<section id="prog" class="hide">
+  <div class="wrap">
+    <h2 class="ptitle">Your progress</h2>
+    <div class="stats">
+      <div class="stat"><b id="sDays">0</b><span>days sober</span></div>
+      <div class="stat"><b id="sBest">0</b><span>longest stretch</span></div>
+      <div class="stat hide"><b id="sPledge">0</b><span>pledge streak</span></div>
+      <div class="stat"><b id="sStreak">0</b><span>check-ins</span></div>
+      <div class="stat"><b id="sWaves">0</b><span>cravings ridden out</span></div>
+    </div>
+    <div class="pblock"><h3>Last 4 weeks</h3><p class="phint">Each day shows how it went.</p><div class="cal" id="pcal"></div>
+      <div class="legend"><span><i style="background:#8fe3ff"></i>Great</span><span><i style="background:#6ff2c8"></i>Easy</span><span><i style="background:#c9e98a"></i>Okay</span><span><i style="background:#ffd98a"></i>Mixed</span><span><i style="background:#ffb08a"></i>Hard</span><span><i style="background:#ff5f7a"></i>Really hard</span><span><i style="background:rgba(255,255,255,.12)"></i>No check-in</span></div></div>
+    <div class="pblock"><h3>Cravings over time</h3><p class="phint" id="craveSum"></p><div class="cbars" id="cbars"></div></div>
+    <div class="pblock"><h3>Your common triggers</h3><p class="phint">From your HALT check-ins. Knowing them is half the work.</p><div id="trig"></div></div>
+    <div class="pblock"><h3>How you've been feeling</h3><div id="feel"></div></div>
+  </div>
+</section>
+<section id="viewTool" class="hide">
+  <div class="wrap ck">
+    <div class="tcard sos">
+      <h3>Riding out a craving?</h3>
+      <p>Cravings rise, peak and pass, usually within 15 to 30 minutes. Start the timer and let this one pass.</p>
+      <div class="timer" id="tTime">15:00</div>
+      <div class="tbar"><i id="tBar"></i></div>
+      <p class="tip" id="tTip"></p>
+      <div class="save" style="justify-content:center;margin-top:8px"><button class="btn" id="tStart">Start the wave</button><button class="btn ghost hide" id="tStop">Stop</button></div>
+      <p class="note2" id="tMsg"></p>
+    </div>
+
+    <div class="tcard" style="text-align:center">
+      <h3>Box breathing</h3>
+      <p>Breathe in for 4, hold for 4, out for 4, hold for 4. Four rounds takes about a minute.</p>
+      <div class="breath"><div class="ball" id="ball">Ready</div></div>
+      <button class="btn" id="bBtn">Start breathing</button>
+    </div>
+
+    <div class="tcard">
+      <h3>My coping moves</h3>
+      <p>Things that actually help you. Reach for these first.</p>
+      <ul class="lst" id="copeList"></ul>
+      <div class="addrow"><input id="copeIn" maxlength="80" placeholder="Add something that helps"><button class="btn" id="copeAdd">Add</button></div>
+    </div>
+
+    <div class="tcard">
+      <h3>My why</h3>
+      <p>Why you're doing this. Read it when it gets hard.</p>
+      <ul class="lst" id="whyList"></ul>
+      <div class="addrow"><input id="whyIn" maxlength="140" placeholder="Add a reason"><button class="btn" id="whyAdd">Add</button></div>
+    </div>
+
+    <div class="tcard">
+      <h3>Play the tape forward</h3>
+      <p>When a drink sounds good, don't stop at the first sip. Keep the movie running: the second drink, the rest of the night, how tomorrow morning feels, who you'd have to tell. Then picture the same night sober, and how good tomorrow feels instead.</p>
+    </div>
+
+    <div class="tcard">
+      <h3>What many people notice</h3>
+      <p>Everyone's different, but these are common after quitting.</p>
+      <ul class="tl" id="tl"></ul>
+    </div>
+    <details class="tcard">
+      <summary>Back up your progress</summary>
+      <p>Everything you log is saved only in this browser. If you switch phones or clear your browser, it's gone. Copy a backup code now and then and keep it somewhere safe, like your notes app.</p>
+      <div class="save"><button class="btn" id="bkCopy">Copy backup code</button></div>
+      <p style="margin-top:16px">To restore, paste a backup code here:</p>
+      <textarea id="bkIn" placeholder="Paste backup code"></textarea>
+      <div class="save"><button class="btn ghost" id="bkRestore">Restore</button><span id="bkMsg" style="font-size:14px"></span></div>
+    </details>
+    <p class="priv">Everything here is private to you.</p>
+  </div>
+</section>
+
+<style>
+footer{background:#0b1430;color:#a9a6cf;text-align:center;padding:28px 18px;font-size:14px}
+dialog{border:0;padding:0;max-width:min(580px,94vw);width:100%;max-height:92vh;border-radius:12px;background:#f7efe2;color:#3b1a14;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(5,8,24,.78)}
+.card{padding:32px 26px 24px;background:repeating-linear-gradient(#f7efe2 0 31px,#e7d8c2 31px 32px)}
+.card .date{font-size:14px;opacity:.75}
+.card h3{font-size:44px;margin:4px 0 14px;color:#b8322a}
+.photo{margin:0 0 16px;background:#fff;padding:10px 10px 30px;box-shadow:0 6px 18px rgba(0,0,0,.18);transform:rotate(-1.5deg)}
+.photo img{display:block;width:100%;height:auto}
+.photo figcaption{font:600 22px var(--hand);text-align:center;margin-top:6px;color:#3b1a14}
+.card .body{font:500 25px/32px var(--hand);white-space:pre-wrap}
+.card .sign{font:700 28px var(--hand);text-align:right;margin-top:14px}
+.talk{margin-top:18px;padding-top:16px;border-top:2px dashed currentColor;font:16px/1.5 var(--ui)}
+.box{border-radius:10px;padding:12px 14px;margin-bottom:12px;background:rgba(0,0,0,.06)}
+.box b{display:block;font-size:13px;opacity:.75}
+.chk{display:flex;gap:10px;align-items:center;margin-top:8px;min-height:44px;font-weight:700}
+.chk input{width:22px;height:22px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.file{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;border:2px dashed currentColor;cursor:pointer;font-weight:700}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.note{font-size:13px;opacity:.75}
+.extra .rm{display:block;margin:6px auto 0;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid currentColor;background:transparent;font-size:14px}
+#oCap{width:100%;min-height:44px;border-radius:10px;border:1px solid rgba(0,0,0,.25);padding:0 10px;font-size:16px;background:rgba(255,255,255,.7);color:#222;margin:8px 0}
+dialog .btn{background:#1f3b2d;color:#f7efe2}
+dialog .btn.ghost{background:transparent;color:inherit}
+dialog.starry-card .card{background:linear-gradient(#1b2456,#0b1430);color:#f3f1ff}
+dialog.starry-card h3{color:#ff8fbf}
+dialog.pixel-card .card{background:#12333a;color:#c9fff1}
+dialog.pixel-card h3{color:#ff5fa2}
+dialog.pixel-card .photo{transform:none;border:4px solid #ff5fa2;padding:6px}
+dialog.ticket-card .card{background:#fff4ea;color:#3a1240;border-top:14px solid #c2405a}
+dialog.ticket-card h3{color:#c2405a}
+dialog.starry-card .box,dialog.pixel-card .box{background:rgba(255,255,255,.08)}
+dialog.starry-card .btn,dialog.pixel-card .btn{background:#ff8fbf;color:#1a0a14}
+dialog.ticket-card .btn{background:#3a1240;color:#fff4ea}
+dialog.starry-card .btn.ghost,dialog.pixel-card .btn.ghost,dialog.ticket-card .btn.ghost{background:transparent;color:inherit}
+#shareDlg .card{background:#f7efe2;text-align:center}
+#shareImg{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.2);-webkit-touch-callout:default}
+</style>
+<a href="#toolkit" class="sosfab" id="sosFab">Craving? Tap here</a>
+<footer>Made with love, from far away</footer>
+
+<dialog id="dlg">
+  <div class="card">
+    <div class="date" id="dDate"></div>
+    <h3 id="dTitle"></h3>
+    <figure class="photo hide" id="dPhoto"><img id="dImg" alt=""><figcaption id="dCap"></figcaption></figure>
+    <div id="dExtra"></div>
+    <div class="body" id="dBody"></div>
+    <div class="sign" id="dSign"></div>
+    <div class="talk">
+      <div class="box hide" id="dOwn"><b>Only you see this: add a photo to this door</b><input id="oCap" placeholder="Caption (optional)"><label class="file">Choose photo<input type="file" id="oFile" accept="image/*"></label> <span class="note" id="oStatus"></span></div>
+      <div class="box hide" id="dQ"><b>Your turn: text me your answer</b><span id="dQt"></span></div>
+      <div class="box hide" id="dC"><b>Today's challenge</b><span id="dCt"></span><label class="chk"><input type="checkbox" id="dCk"> Done it</label></div>
+      <div class="row"><button class="btn" id="dShare">Share this door</button><button class="btn ghost" id="dClose">Close</button></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="shareDlg">
+  <div class="card">
+    <img id="shareImg" alt="Image to share">
+    <p class="note" style="margin:12px 0 0">Press and hold the image to save or share it, or take a screenshot.</p>
+    <div class="row" style="justify-content:center"><button class="btn hide" id="shNative">Share</button><button class="btn hide" id="shSave">Save image</button><button class="btn ghost" id="shCopy">Copy text</button><button class="btn ghost" id="shClose">Close</button></div>
+    <p class="note" id="shStatus"></p>
+  </div>
+</dialog>
+
+<script src="notes.js"></script>
+<script>
+{
+const MOODS=["Rough","Low","Anxious","Restless","Sad","Numb","Okay","Calm","Hopeful","Good","Proud","Great"];
+const HALT=["Hungry","Angry","Lonely","Tired","Stressed","Bored","Anxious","Celebrating","Around drinks","Couldn't sleep"];
+const SUPPORT=["A call from you","A video call","Just listen","A voice note","Send me a photo","Distract me","Play a game with me","Remind me why I started","Make plans together","Some space","Cheer me on","I'm good today"];
+const RATE=["Great","Easy","Okay","Mixed","Hard","Really hard"];
+const COPE_DEFAULT=["Drink a big glass of water","Eat something","Text Sandra","Take a shower","Go for a walk"];
+const TIPS=["Breathe slowly. This feeling is temporary.","Drink some water.","Text someone. Even just \"hey.\"","Read your why.","Move a little: stretch, walk, shake it out.","It's already past the peak. Keep going.","Play the tape forward: how does tomorrow feel?","You've done this before. You can do it now."];
+const TIMELINE=[[1,"Days 1–3","Often the hardest stretch. Cravings, restlessness and poor sleep are common."],[4,"Days 4–7","Sleep starts to settle for many people. Drink lots of water."],[8,"Weeks 2–3","More energy and clearer mornings."],[22,"Month 1","Mood often steadier, cravings less frequent, and the money adds up."],[60,"Months 2–3","New routines start to feel normal."],[90,"Month 3+","Being sober feels less like effort and more like you."]];
+const CHIPS=[[1,"24 hours"],[3,"3 days"],[7,"1 week"],[14,"2 weeks"],[30,"30 days"],[60,"60 days"],[90,"90 days"]];
+const JFT=[["Let everything happen to you: beauty and terror. Just keep going. No feeling is final.","Rainer Maria Rilke, Book of Hours"],["The best way out is always through.","Robert Frost, “A Servant to Servants”"],["Ever tried. Ever failed. No matter. Try again. Fail again. Fail better.","Samuel Beckett, Worstward Ho"],["All we have to decide is what to do with the time that is given us.","J.R.R. Tolkien, The Fellowship of the Ring"],["“Hope” is the thing with feathers / That perches in the soul.","Emily Dickinson"],["Our remedies oft in ourselves do lie.","William Shakespeare, All's Well That Ends Well"],["To strive, to seek, to find, and not to yield.","Alfred, Lord Tennyson, “Ulysses”"],["Be patient toward all that is unsolved in your heart and try to love the questions themselves.","Rainer Maria Rilke, Letters to a Young Poet"],["So boy, don't you turn back.","Langston Hughes, “Mother to Son”"],["The impediment to action advances action. What stands in the way becomes the way.","Marcus Aurelius, Meditations"],["You do not have to be good.","Mary Oliver, “Wild Geese”"],["Tell me, what is it you plan to do / with your one wild and precious life?","Mary Oliver, “The Summer Day”"]];
+/* ============== end of editable part ============== */
+
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const LONG=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const SAMPLE_IMG="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><rect width="400" height="260" fill="#d9c9b4"/><circle cx="300" cy="70" r="34" fill="#ffcf6b"/><path d="M0 260 L120 140 L200 210 L280 120 L400 230 L400 260Z" fill="#8a5a4d"/><text x="200" y="245" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#3b1a14">your photo goes here</text></svg>');
+const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const days=[];
+WEEKS.forEach((w,wi)=>{for(let d=parse(w.from);d<=parse(w.to);d.setDate(d.getDate()+1)){{const k=pad(d.getMonth()+1)+"-"+pad(d.getDate());if(NOTES[k]&&!/^Your note for /.test(NOTES[k].text||""))days.push({date:new Date(d),key:k,wi})}}});
+const keyIdx={};days.forEach((x,i)=>keyIdx[x.key]=i);
+
+let isOwner=false, asHim=false, previewAll=location.hash==="#preview";
+let db=null, assets=null, downloads=null, uid=null;
+let opened=ls.get("advent-opened",{}), done=ls.get("advent-done",{}), extras={};
+let seen=previewAll?{}:ls.get("advent-seen",{});
+if(previewAll)opened={};
+let pledges=ls.get("advent-pledges",{});
+let S=Object.assign({spend:0,why:[],coping:COPE_DEFAULT.slice(),waves:0},ls.get("advent-settings",{}));
+let checkins=ls.get("advent-checkins",{}), startDate=ls.get("advent-start","");
+const locked=x=>!((previewAll||isOwner)&&!asHim) && x.date>today;
+
+/* ---------- calendar ---------- */
+const doorHTML=(x,i)=>{
+  const lk=locked(x), isToday=+x.date===+today, isOpen=opened[x.key]||seen[x.key];
+  const state=lk?"soon":isToday?"open me":"";
+  return `<button class="door${isOpen?" open":""}${isToday?" today":""}" data-i="${i}" ${lk?"disabled":""} aria-label="${LONG[x.date.getMonth()]} ${x.date.getDate()}${lk?", locked":isOpen?", opened":""}"><span class="in"><b>♥</b><span>${MON[x.date.getMonth()]} ${x.date.getDate()}</span></span><span class="flap"><span class="n">${x.date.getDate()}</span><span class="m">${MON[x.date.getMonth()]}</span><span class="s">${state}</span></span></button>`;
+};
+const renderDoors=()=>{
+  $("weeks").innerHTML=WEEKS.map((w,wi)=>!days.some(x=>x.wi===wi)?"":`<section class="week ${w.cls}">${w.cls==="ticket"?'<div class="sun"></div>':""}<div class="wrap"><h2>${esc(w.name)}</h2><p class="sub">${esc(w.sub)}</p><div class="grid">${days.map((x,i)=>x.wi===wi?doorHTML(x,i):"").join("")}</div></div></section>`).join("");
+  const s=document.querySelector(".cozy");
+  if(s)for(let k=0;k<18;k++){const f=document.createElement("i");f.className="snow";f.style.left=Math.random()*100+"%";f.style.animationDuration=6+Math.random()*8+"s";f.style.animationDelay=-Math.random()*10+"s";s.appendChild(f)}
+};
+const RATE_C={"Great":"#8fe3ff","Mixed":"#ffd98a","Easy":"#6ff2c8","Okay":"#c9e98a","Hard":"#ffb08a","Really hard":"#ff5f7a"};
+const countTags=key=>{const m={};for(const k in checkins)for(const t of arr(checkins[k][key]))m[t]=(m[t]||0)+1;return Object.entries(m).sort((x,y)=>y[1]-x[1]).slice(0,6)};
+const tagBars=(id,list,empty)=>{const mx=list.length?list[0][1]:1;$(id).innerHTML=list.length?list.map(([t,n])=>`<div class="hrow2"><span>${esc(t)}</span><span class="b"><i style="width:${n/mx*100}%"></i></span><b>${n}</b></div>`).join(""):`<p class="phint">${empty}</p>`};
+const renderProgress=()=>{
+  const chkN=Object.keys(checkins).length;
+  $("sDays").textContent=typeof soberDays==="function"&&startDate?Math.max(soberDays(),1):"–";
+  $("sBest").textContent=Math.max(S.best||0,startDate?Math.max(soberDays(),1):0)||"–";
+  $("sStreak").textContent=chkN;$("sPledge").textContent=typeof pledgeStreak==="function"?pledgeStreak():0;$("sWaves").textContent=S.waves||0;
+  const start=new Date(today);start.setDate(start.getDate()-27);
+  const lead=(start.getDay()+6)%7;let h="";for(let i=0;i<lead;i++)h+='<div class="empty"></div>';
+  for(let i=0;i<28;i++){const d=new Date(start);d.setDate(d.getDate()+i);const k=iso(d);const c=checkins[k];const r=c&&arr(c.rate)[0];
+    h+=`<div class="${pledges[k]?"pl":""}" style="${r?"background:"+RATE_C[r]:""}" title="${MON[d.getMonth()]} ${d.getDate()}${r?": "+esc(r):""}">${d.getDate()}</div>`}
+  $("pcal").innerHTML=h;
+  const ks=Object.keys(checkins).sort().slice(-14);
+  $("cbars").innerHTML=ks.map(k=>{const v=+checkins[k].crave||0;const d=parse(k);return `<div style="height:${Math.max(v*10,3)}%" title="${v}/10"><span>${d.getDate()}</span></div>`}).join("");
+  if(ks.length>=2){const half=Math.floor(ks.length/2),avg=a=>a.reduce((p,k)=>p+(+checkins[k].crave||0),0)/a.length;const a1=avg(ks.slice(0,half)),a2=avg(ks.slice(half));$("craveSum").textContent=a2<a1?`Trending down: from ${a1.toFixed(1)} to ${a2.toFixed(1)} on average. That's real progress.`:a2>a1?`A little higher lately (${a2.toFixed(1)} vs ${a1.toFixed(1)}). Worth checking your triggers below.`:`Holding steady around ${a2.toFixed(1)}.`}
+  else $("craveSum").textContent=ks.length?"Keep checking in to see your trend.":"Check in tonight to start tracking.";
+  tagBars("trig",countTags("halt"),"Nothing logged yet.");
+  tagBars("feel",countTags("mood"),"Nothing logged yet.");
+};
+
+const renderHeader2=()=>{$("ownerBar").classList.toggle("hide",!(previewAll||isOwner));$("ownerMsg").textContent=asHim?"Showing the page as he'll see it: doors open on their dates.":"Preview: every door is open for you. He sees them unlock on their dates.";$("asHim").textContent=asHim?"Back to preview":"See it as he will"};
+const renderHeader=()=>{
+  const t=$("today");
+  const nd=days.find(x=>x.date>=today);
+  if(!nd){t.textContent="Every door is open. See you soon (or now!)"}
+  else if(+nd.date===+today){t.textContent="A new door is open today ♥"}
+  else{const n=Math.round((nd.date-today)/864e5);t.textContent=`Next door opens in ${n} day${n>1?"s":""}`}
+  if(true)return renderHeader2();
+  const first=days[0].date,last=days[days.length-1].date;
+  if(today<first){const n=Math.round((first-today)/864e5);t.textContent=`The first door opens in ${n} day${n>1?"s":""}`}
+  else if(today>last){t.textContent="Every door is open. See you soon (or now!)"}
+  else{const n=Math.round((today-first)/864e5)+1;t.textContent=`Door ${n} of ${days.length} · ${days.length-n} to go`}
+  $("ownerBar").classList.toggle("hide",!(previewAll||isOwner));
+  $("ownerMsg").textContent=asHim?"Showing the page as he'll see it: only today's and past doors open.":"Preview: every door is open for you. He sees them unlock day by day.";
+  $("asHim").textContent=asHim?"Back to preview":"See it as he will";
+};
+const renderAll=()=>{renderHeader();renderDoors();renderProgress();renderCheck();renderTool()};
+
+/* ---------- tabs ---------- */
+const route=()=>{const h=location.hash==="#calendar"?"Cal":location.hash==="#toolkit"?"Tool":"Chk";$("prog").classList.toggle("hide",h!=="Chk");$("sosFab").classList.toggle("hide",h!=="Chk");if(h==="Tool"&&location.hash==="#toolkit")scrollTo(0,0);for(const v of ["Cal","Chk","Tool"]){$("view"+v).classList.toggle("hide",v!==h);if(v===h)$("tab"+v).setAttribute("aria-current","page");else $("tab"+v).removeAttribute("aria-current")}};
+addEventListener("hashchange",route);
+
+/* ---------- door dialog ---------- */
+const dlg=$("dlg");let cur=null;
+const doorPhotos=()=>{
+  if(!cur)return[];const n=NOTES[cur.key]||{};const out=[];
+  if(n.photo==="SAMPLE")out.push({src:SAMPLE_IMG,cap:n.cap||""});
+  else if(n.photo&&/^photos\/[\w.-]+$/.test(n.photo))out.push({src:n.photo,cap:n.cap||""});
+  (n.photos||[]).forEach(p=>{if(/^photos\/[\w.-]+$/.test(p))out.push({src:p,cap:""})});
+  ((extras[cur.key]&&extras[cur.key].photos)||[]).forEach(p=>{if(/^[\w-]+$/.test(p.id))out.push({src:"/_blob/"+p.id,cap:p.cap||"",id:p.id})});
+  return out;
+};
+const renderExtras=()=>{
+  if(!cur)return;const box=$("dExtra");box.innerHTML="";
+  const n=NOTES[cur.key]||{};
+  const ph=n.photo==="SAMPLE"?SAMPLE_IMG:(n.photo&&/^photos\/[\w.-]+$/.test(n.photo)?n.photo:"");
+  $("dPhoto").classList.toggle("hide",!ph);if(ph){$("dImg").src=ph;$("dCap").textContent=n.cap||""}
+  (n.photos||[]).forEach(p=>{if(!/^photos\/[\w.-]+$/.test(p))return;const f=document.createElement("figure");f.className="photo";const im=document.createElement("img");im.src=p;im.alt="Photo";f.appendChild(im);box.appendChild(f)});
+  const list=(extras[cur.key]&&extras[cur.key].photos)||[];
+  list.forEach((p,i)=>{
+    if(!/^[\w-]+$/.test(p.id))return;
+    const f=document.createElement("figure");f.className="photo extra";
+    const im=document.createElement("img");im.src="/_blob/"+p.id;im.alt=p.cap||"Photo";f.appendChild(im);
+    if(p.cap){const c=document.createElement("figcaption");c.textContent=p.cap;f.appendChild(c)}
+    if(isOwner&&!asHim&&db){const r=document.createElement("button");r.className="rm";r.textContent="Remove photo";r.addEventListener("click",async()=>{try{await db.doc("extras/"+cur.key).set({photos:list.filter((_,j)=>j!==i)})}catch(e){$("oStatus").textContent="Couldn't remove, try again."}});f.appendChild(r)}
+    box.appendChild(f);
+  });
+};
+$("weeks").addEventListener("click",e=>{
+  const b=e.target.closest(".door");if(!b||b.disabled)return;
+  const x=days[+b.dataset.i];cur=x;const n=NOTES[x.key]||{text:""};
+  dlg.className=WEEKS[x.wi].cls+"-card";
+  const dstr=`${LONG[x.date.getMonth()]} ${x.date.getDate()}`;
+  $("dDate").textContent=(n.title?dstr+" · ":"")+`Door ${+b.dataset.i+1} of ${days.length}`;
+  $("dTitle").textContent=n.title||dstr;
+  $("dBody").textContent=n.text||"";$("dSign").textContent=SIGN;$("dSign").classList.toggle("hide",!SIGN);
+  $("dQ").classList.toggle("hide",!n.q);$("dQt").textContent=n.q||"";
+  $("dC").classList.toggle("hide",!n.c);$("dCt").textContent=n.c||"";$("dCk").checked=!!done[x.key];
+  $("dOwn").classList.toggle("hide",!(isOwner&&!asHim&&db&&assets));$("oStatus").textContent="";$("oCap").value="";
+  renderExtras();
+  dlg.showModal();
+  if(!seen[x.key]){seen[x.key]=1;if(!previewAll)ls.set("advent-seen",seen)}
+  b.classList.add("open");
+  if(!isOwner&&!previewAll&&!opened[x.key]&&x.date<=today){
+    const rec={ts:Date.now(),onTime:+x.date===+today};opened[x.key]=rec;ls.set("advent-opened",opened);
+    if(db)db.doc("opened/"+x.key).set(rec).catch(()=>{});
+    renderProgress();
+  }
+});
+$("dClose").addEventListener("click",()=>dlg.close());
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+$("asHim").addEventListener("click",()=>{asHim=!asHim;seen={};renderHeader();renderDoors()});
+$("dCk").addEventListener("change",e=>{
+  if(!cur)return;done[cur.key]=e.target.checked;ls.set("advent-done",done);renderProgress();
+  if(db&&!isOwner)db.doc("done/"+cur.key).set({v:e.target.checked,ts:Date.now()}).catch(()=>{});
+});
+$("oFile").addEventListener("change",async()=>{
+  const f=$("oFile").files[0];if(!f||!cur||!assets||!db)return;
+  const key=cur.key;$("oStatus").textContent="Uploading…";
+  try{
+    const a=await assets.upload(f);
+    const list=((extras[key]&&extras[key].photos)||[]).concat({id:a.id,cap:$("oCap").value.trim()});
+    await db.doc("extras/"+key).set({photos:list});
+    $("oStatus").textContent="Added ♥";$("oCap").value="";$("oFile").value="";
+  }catch(err){$("oStatus").textContent=(err&&err.message)||"Couldn't upload, try again."}
+});
+
+/* ---------- share image ---------- */
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+const wrap=(ctx,text,maxW)=>{const out=[];for(const para of String(text).split("\n")){if(!para){out.push("");continue}let line="";for(const w of para.split(" ")){const t=line?line+" "+w:w;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}out.push(line)}return out};
+let shareBlob=null, shareText="", shareName="";
+const makeCard=async({colors,date,title,body,extra,sign,photo})=>{
+  try{await Promise.all(["700 64px Caveat","500 40px Caveat","700 30px Nunito","400 30px Nunito"].map(f=>document.fonts.load(f)))}catch(e){}
+  const [bg,ink,acc]=colors,W=1080,P=80,cv=document.createElement("canvas"),ctx=cv.getContext("2d");
+  ctx.font="500 44px Caveat";const bl=wrap(ctx,body,W-2*P);
+  ctx.font="400 30px Nunito";const el=extra?wrap(ctx,extra,W-2*P-40):[];
+  const img=photo?await loadImg(photo):null;
+  const ih=img?Math.round((W-2*P-40)*img.height/img.width):0;
+  const H=P+40+90+(img?ih+100:0)+bl.length*54+(el.length?el.length*42+70:0)+120+P;
+  cv.width=W;cv.height=H;
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=acc;ctx.fillRect(0,0,W,14);
+  let y=P+20;
+  ctx.fillStyle=ink;ctx.globalAlpha=.7;ctx.font="700 28px Nunito";ctx.fillText(date,P,y);ctx.globalAlpha=1;y+=80;
+  ctx.fillStyle=acc;ctx.font="700 72px Caveat";ctx.fillText(title,P,y);y+=40;
+  if(img){ctx.fillStyle="#fff";ctx.fillRect(P,y,W-2*P,ih+60);ctx.drawImage(img,P+20,y+20,W-2*P-40,ih);y+=ih+100}
+  ctx.fillStyle=ink;ctx.font="500 44px Caveat";for(const l of bl){y+=54;ctx.fillText(l,P,y)}
+  if(el.length){y+=40;ctx.globalAlpha=.12;ctx.fillStyle=ink;ctx.fillRect(P,y,W-2*P,el.length*42+30);ctx.globalAlpha=1;ctx.fillStyle=ink;ctx.font="400 30px Nunito";let yy=y+12;for(const l of el){yy+=42;ctx.fillText(l,P+20,yy)}y+=el.length*42+30}
+  ctx.fillStyle=acc;ctx.font="700 50px Caveat";ctx.textAlign="right";ctx.fillText(sign,W-P,y+90);ctx.textAlign="left";
+  return new Promise(r=>cv.toBlob(b=>r(b),"image/png"));
+};
+const openShare=async(card,text,name)=>{
+  shareText=text;shareName=name;$("shStatus").textContent="Making the image…";$("shareImg").removeAttribute("src");
+  $("shareDlg").showModal();
+  shareBlob=await makeCard(card);
+  if(shareBlob){$("shareImg").src=URL.createObjectURL(shareBlob);$("shStatus").textContent=""}else $("shStatus").textContent="Couldn't make the image. Take a screenshot instead.";
+  $("shSave").classList.toggle("hide",!downloads||!shareBlob);
+  let canShare=false;try{canShare=!!(shareBlob&&navigator.canShare&&navigator.canShare({files:[new File([shareBlob],shareName,{type:"image/png"})]}))}catch(e){}
+  $("shNative").classList.toggle("hide",!canShare);
+};
+$("dShare").addEventListener("click",()=>{
+  if(!cur)return;const n=NOTES[cur.key]||{};const w=WEEKS[cur.wi];
+  const extra=[n.q?"Question: "+n.q:"",n.c?"Challenge: "+n.c:""].filter(Boolean).join("\n");
+  const ph=doorPhotos()[0];
+  const date=`${LONG[cur.date.getMonth()]} ${cur.date.getDate()}`;
+  openShare({colors:w.c,date:(n.title?date+" · ":"")+`Door ${keyIdx[cur.key]+1} of ${days.length}`,title:n.title||date,body:n.text||"",extra,sign:SIGN,photo:ph&&ph.src},`${n.title?n.title+" · ":""}${date}\n\n${n.text||""}${extra?"\n\n"+extra:""}${SIGN?"\n\n"+SIGN:""}`,"door-"+cur.key+".png");
+});
+$("shNative").addEventListener("click",async()=>{try{await navigator.share({files:[new File([shareBlob],shareName,{type:"image/png"})],text:shareText})}catch(e){}});
+$("shClose").addEventListener("click",()=>$("shareDlg").close());
+$("shCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(shareText);$("shStatus").textContent="Copied. Paste it into any chat."}catch(e){$("shStatus").textContent="Couldn't copy here. Press and hold the image instead."}});
+$("shSave").addEventListener("click",async()=>{if(!downloads||!shareBlob)return;try{await downloads.save({filename:shareName,data:shareBlob});$("shStatus").textContent="Saved."}catch(e){$("shStatus").textContent="Not saved. Press and hold the image instead."}});
+
+/* ---------- check-in ---------- */
+let sel={rate:[],mood:[],halt:[],supp:[]};
+const arr=v=>Array.isArray(v)?v:(v?[v]:[]);
+let custom=ls.get("advent-tags",{mood:[],halt:[],supp:[]});
+const BASE={mood:MOODS,halt:HALT,supp:SUPPORT};
+const renderOpts=()=>{$("rate").innerHTML=RATE.map(v=>`<button class="opt" data-g="rate" data-v="${esc(v)}" aria-pressed="false">${esc(v)}</button>`).join("");for(const g of ["mood","halt","supp"]){const all=BASE[g].concat(custom[g]||[]);$(g).innerHTML=all.map(v=>`<button class="opt" data-g="${g}" data-v="${esc(v)}" aria-pressed="false">${esc(v)}</button>`).join("")+`<span class="addw"><button class="opt add" data-add="${g}">+ Add your own</button><span class="addf hide"><input maxlength="30" placeholder="Type a tag" aria-label="New tag"><button class="opt" data-save="${g}">Add</button></span></span>`}syncOpts()};
+const addTag=g=>{const w=$(g).querySelector(".addf input");const v=w.value.trim();if(!v)return;if(!BASE[g].concat(custom[g]).includes(v)){custom[g]=(custom[g]||[]).concat(v);ls.set("advent-tags",custom);if(db&&uid&&!isOwner)db.doc("data/users/"+uid+"/tags").set(custom).catch(()=>{})}if(!sel[g].includes(v))sel[g]=sel[g].concat(v);renderOpts()};
+$("viewChk").addEventListener("click",e=>{const a=e.target.closest("[data-add]");if(a){a.classList.add("hide");const f=a.nextElementSibling;f.classList.remove("hide");f.querySelector("input").focus();return}const sv=e.target.closest("[data-save]");if(sv)addTag(sv.dataset.save)});
+$("viewChk").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".addf")){e.preventDefault();addTag(e.target.closest(".opts").id)}});
+const syncOpts=()=>document.querySelectorAll(".opt[data-v]").forEach(b=>{const g=b.dataset.g,v=b.dataset.v;b.setAttribute("aria-pressed",String(sel[g].includes(v)))});
+$("viewChk").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||!b.dataset.v)return;const g=b.dataset.g,v=b.dataset.v;if(g==="rate")sel.rate=sel.rate.includes(v)?[]:[v];else sel[g]=sel[g].includes(v)?sel[g].filter(x=>x!==v):sel[g].concat(v);syncOpts()});
+renderOpts();
+$("crave").addEventListener("input",()=>$("craveV").textContent=$("crave").value);
+const soberDays=()=>startDate?Math.floor((today-parse(startDate))/864e5)+1:0;
+const renderCheck=()=>{
+  const n=soberDays();
+  $("noStart").classList.toggle("hide",!!startDate);$("hasStart").classList.toggle("hide",!startDate);
+  if(startDate){
+    $("dayN").textContent="Day "+Math.max(n,1);
+    const next=CHIPS.find(c=>c[0]>n);
+    $("dayMsg").textContent=next?`${next[0]-n} day${next[0]-n>1?"s":""} to your ${next[1]} chip. I'm proud of you.`:"Every chip earned. I'm so proud of you.";
+    const mc=CHIPS.find(c=>c[0]===n);$("mile").classList.toggle("hide",!mc);if(mc)$("mileT").textContent=`${mc[1]} today!`;
+    $("chips").innerHTML=CHIPS.map(c=>`<span class="chip${n>=c[0]?" got":""}">${c[1]}</span>`).join("");
+  }
+  $("saved").textContent=startDate&&S.spend>0?`$${Math.round(S.spend*Math.max(n,1)).toLocaleString()} saved so far`:"";
+  const pk=!!pledges[iso(today)];$("pledgeBox").classList.toggle("done",pk);
+  $("pledgeMsg").textContent=pk?`Pledged ✓ · ${pledgeStreak()} day pledge streak. Come back tonight to check in.`:"Tap once each morning to start your streak.";
+  const tk=(typeof TASKS!=="undefined"&&TASKS[pad(today.getMonth()+1)+"-"+pad(today.getDate())])||null;
+  $("taskBox").classList.toggle("hide",!tk);
+  if(tk){$("taskText").textContent=tk.text||"";$("taskQ").classList.toggle("hide",!tk.q);$("taskQt").textContent=tk.q||"";$("taskC").classList.toggle("hide",!tk.c);$("taskCt").textContent=tk.c||"";$("taskCk").checked=!!done["t-"+iso(today)]}
+  {const j=JFT[Math.abs(Math.round(today/864e5))%JFT.length];$("jft").textContent=j[0];$("jftBy").textContent="— "+j[1]}
+  const t=checkins[iso(today)];
+  if(t){sel={rate:arr(t.rate),mood:arr(t.mood),halt:arr(t.halt),supp:arr(t.supp)};$("crave").value=t.crave||0;$("craveV").textContent=t.crave||0;$("win").value=t.win||"";$("grat").value=t.grat||"";$("ckShare").classList.remove("hide");$("ckSave").textContent="Update check-in"}
+  syncOpts();
+  const keys=Object.keys(checkins).sort().reverse().slice(0,14);
+  $("hist").innerHTML=keys.length?keys.map(k=>{const c=checkins[k];const d=parse(k);return `<div class="hrow"><b>${MON[d.getMonth()]} ${d.getDate()}</b><span>${c.rate&&c.rate.length?esc(c.rate[0])+" day · ":""}${esc(arr(c.mood).join(", ")||"–")} · cravings ${esc(c.crave??0)}/10${c.halt&&c.halt.length?" · "+esc(c.halt.join(", ")):""}</span></div>`}).join(""):'<p class="priv">None yet.</p>';
+  $("privNote").textContent=isOwner&&!asHim?"This is his space. His check-ins stay private to him, and he can send you any of them.":"Your pledges and check-ins are private to you. Nobody sees them unless you send one.";
+};
+const saveS=()=>{ls.set("advent-settings",S);if(db&&uid&&!isOwner)db.doc("data/users/"+uid+"/settings").set(Object.assign({},S,{start:startDate})).catch(()=>{})};
+const saveStart=v=>{startDate=v;ls.set("advent-start",v);saveS();renderCheck()};
+function pledgeStreak(){let n=0;const d=new Date(today);if(!pledges[iso(d)])d.setDate(d.getDate()-1);while(pledges[iso(d)]){n++;d.setDate(d.getDate()-1)}return n}
+$("taskCk").addEventListener("change",e=>{done["t-"+iso(today)]=e.target.checked;ls.set("advent-done",done);renderProgress()});
+$("pledgeBtn").addEventListener("click",()=>{const k=iso(today);pledges[k]=Date.now();ls.set("advent-pledges",pledges);if(db&&uid&&!isOwner)db.doc("data/users/"+uid+"/lists/pledges/"+k).set({ts:pledges[k]}).catch(()=>{});renderCheck();renderProgress()});
+$("spendEdit").addEventListener("click",()=>{$("spendIn").value=S.spend||"";$("spendRow").classList.toggle("hide")});
+$("spendSave").addEventListener("click",()=>{const v=parseFloat($("spendIn").value);S.spend=isFinite(v)&&v>0?v:0;saveS();$("spendRow").classList.add("hide");renderCheck()});
+
+/* ---------- toolkit ---------- */
+const renderList=(id,key)=>{const ul=$(id);ul.innerHTML="";(S[key]||[]).forEach((t,i)=>{const li=document.createElement("li");const sp=document.createElement("span");sp.textContent=t;const b=document.createElement("button");b.textContent="×";b.setAttribute("aria-label","Remove");b.addEventListener("click",()=>{S[key]=S[key].filter((_,j)=>j!==i);saveS();renderTool()});li.append(sp,b);ul.appendChild(li)});if(!(S[key]||[]).length){const li=document.createElement("li");li.textContent=key==="why"?"Nothing yet. Start with one reason.":"Nothing yet.";li.style.color="#a9a6cf";ul.appendChild(li)}};
+const renderTool=()=>{renderList("copeList","coping");renderList("whyList","why");const n=soberDays();$("tl").innerHTML=TIMELINE.map((t,i)=>{const nx=TIMELINE[i+1];const now=startDate&&n>=t[0]&&(!nx||n<nx[0]);return `<li class="${now?"now":""}"><b>${esc(t[1])}${now?" · you":""}</b><span>${esc(t[2])}</span></li>`}).join("")};
+const addTo=(key,inp)=>{const v=$(inp).value.trim();if(!v)return;S[key]=(S[key]||[]).concat(v);$(inp).value="";saveS();renderTool()};
+$("copeAdd").addEventListener("click",()=>addTo("coping","copeIn"));$("whyAdd").addEventListener("click",()=>addTo("why","whyIn"));
+$("copeIn").addEventListener("keydown",e=>{if(e.key==="Enter")addTo("coping","copeIn")});$("whyIn").addEventListener("keydown",e=>{if(e.key==="Enter")addTo("why","whyIn")});
+let tInt=null,tEnd=0;const TOTAL=15*60;
+const tReset=()=>{clearInterval(tInt);tInt=null;$("tStart").classList.remove("hide");$("tStop").classList.add("hide");$("tTime").textContent="15:00";$("tBar").style.width="0";$("tTip").textContent=""};
+$("tStart").addEventListener("click",()=>{tEnd=Date.now()+TOTAL*1000;$("tMsg").textContent="";$("tStart").classList.add("hide");$("tStop").classList.remove("hide");let tipI=0;$("tTip").textContent=TIPS[0];
+  tInt=setInterval(()=>{const left=Math.max(0,Math.round((tEnd-Date.now())/1000));$("tTime").textContent=`${Math.floor(left/60)}:${pad(left%60)}`;$("tBar").style.width=((TOTAL-left)/TOTAL*100)+"%";const ti=Math.floor((TOTAL-left)/90)%TIPS.length;if(ti!==tipI){tipI=ti;$("tTip").textContent=TIPS[ti]}
+    if(left<=0){tReset();S.waves=(S.waves||0)+1;saveS();renderProgress();$("tMsg").textContent=`You rode it out. That's ${S.waves} so far.`}},1000)});
+$("tStop").addEventListener("click",()=>{tReset();$("tMsg").textContent="That's okay. Starting was the hard part. Try a coping move below, or text Sandra."});
+let bInt=null;
+$("bBtn").addEventListener("click",()=>{const ball=$("ball");if(bInt){clearInterval(bInt);bInt=null;ball.classList.remove("big");ball.textContent="Ready";$("bBtn").textContent="Start breathing";return}
+  const steps=[["Breathe in",true],["Hold",true],["Breathe out",false],["Hold",false]];let i=0,r=0;const step=()=>{const st=steps[i%4];ball.textContent=st[0];ball.classList.toggle("big",st[1]);i++;if(i%4===0)r++;if(r>=4&&i%4===0){clearInterval(bInt);bInt=null;setTimeout(()=>{ball.classList.remove("big");ball.textContent="Nice";$("bBtn").textContent="Again"},4000)}};
+  step();bInt=setInterval(step,4000);$("bBtn").textContent="Stop"});
+$("startSave").addEventListener("click",()=>{const v=$("startIn").value;if(v&&parse(v)<=today)saveStart(v)});
+$("startEdit").addEventListener("click",()=>{$("startIn").value=startDate;startDate="";renderCheck()});
+$("slipBtn").addEventListener("click",()=>{const n=Math.max(soberDays(),1);$("slipMsg").textContent=`You made it ${n} day${n>1?"s":""}. That still counts, and everything you learned along the way is still yours.`;$("slipBox").classList.toggle("hide")});
+$("slipNo").addEventListener("click",()=>$("slipBox").classList.add("hide"));
+$("slipYes").addEventListener("click",()=>{const n=Math.max(soberDays()-1,0);S.best=Math.max(S.best||0,n);$("slipBox").classList.add("hide");saveStart(iso(today));renderProgress()});
+$("mileShare").addEventListener("click",()=>{const n=soberDays();const mc=CHIPS.find(c=>c[0]===n);if(!mc)return;const date=`${LONG[today.getMonth()]} ${today.getDate()}`;openShare({colors:["#0a1d21","#c9fff1","#6ff2c8"],date,title:mc[1]+" sober",body:`Day ${n}.\nOne day at a time.`,extra:"",sign:"for "+OWNER_NAME,photo:null},`${date}: ${mc[1]} sober. Day ${n}.`,"milestone-"+n+".png")});
+const standalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone}catch(e){return false}};
+if(!standalone()&&!ls.get("advent-hometip",false))$("homeTip").classList.remove("hide");
+$("homeTipX").addEventListener("click",()=>{ls.set("advent-hometip",true);$("homeTip").classList.add("hide")});
+const BK=["advent-checkins","advent-pledges","advent-settings","advent-start","advent-tags","advent-done","advent-opened","advent-seen"];
+$("bkCopy").addEventListener("click",async()=>{const o={};for(const k of BK)o[k]=ls.get(k,null);const code=btoa(unescape(encodeURIComponent(JSON.stringify(o))));try{await navigator.clipboard.writeText(code);$("bkMsg").textContent="Copied. Paste it somewhere safe."}catch(e){$("bkIn").value=code;$("bkMsg").textContent="Copy the code from the box above."}});
+$("bkRestore").addEventListener("click",()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("bkIn").value.trim()))));for(const k of BK)if(o[k]!=null)ls.set(k,o[k]);$("bkMsg").textContent="Restored. Reloading…";setTimeout(()=>location.reload(),600)}catch(e){$("bkMsg").textContent="That code didn't work. Check you copied all of it."}});
+$("ckSave").addEventListener("click",async()=>{
+  const k=iso(today);
+  const rec={rate:sel.rate,pledge:!!pledges[k],mood:sel.mood,crave:+$("crave").value,halt:sel.halt,supp:sel.supp,win:$("win").value.trim(),grat:$("grat").value.trim(),ts:Date.now()};
+  checkins[k]=rec;ls.set("advent-checkins",checkins);
+  $("ckStatus").textContent="Saved ♥";$("ckShare").classList.remove("hide");$("ckSave").textContent="Update check-in";
+  renderProgress();renderCheck();
+  if(db&&uid){try{await db.doc("data/users/"+uid+"/lists/checkins/"+k).set(rec)}catch(e){$("ckStatus").textContent="Saved on this device."}}
+});
+$("ckShare").addEventListener("click",()=>{
+  const c=checkins[iso(today)];if(!c)return;
+  const n=soberDays();
+  const lines=[c.rate&&c.rate.length?`Today was: ${c.rate[0]}`:"",pledges[iso(today)]?"Pledged this morning ✓":"",`Feeling: ${arr(c.mood).join(", ")||"not sure"}`,`Cravings: ${c.crave}/10`,c.halt.length?`HALT: ${c.halt.join(", ")}`:"HALT: all good",c.supp.length?`What would help: ${c.supp.join(", ")}`:"",c.grat?`Grateful for: ${c.grat}`:"",c.win?`Today's win: ${c.win}`:""].filter(Boolean);
+  const date=`${LONG[today.getMonth()]} ${today.getDate()}`;
+  openShare({colors:["#1b2456","#f3f1ff","#ff8fbf"],date,title:n?`Day ${n} check-in`:"My check-in",body:lines.join("\n"),extra:"",sign:"for "+OWNER_NAME,photo:null},`${date}${n?" · Day "+n:""}\n${lines.join("\n")}`,"check-in-"+iso(today)+".png");
+});
+
+route();renderAll();
+
+/* ---------- shared data ---------- */
+(async()=>{
+  if(!window.claude||!claude.use)return;
+  const user=await claude.use("user");
+  isOwner=(await user?.isOwner())??false;
+  try{uid=user?await user.id():null}catch(e){uid=null}
+  db=await claude.use("db");assets=await claude.use("assets");downloads=await claude.use("downloads");
+  if(isOwner){opened={};done={};checkins={};startDate="";pledges={};S={spend:0,why:[],coping:COPE_DEFAULT.slice(),waves:0}}
+  renderAll();
+  if(!db)return;
+  db.collection("opened").onSnapshot(s=>{if(!s.docs.length&&s.metadata&&s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());opened=isOwner?o:Object.assign(opened,o);if(!isOwner)ls.set("advent-opened",opened);renderProgress();renderDoors()},()=>{});
+  db.collection("done").onSnapshot(s=>{if(!s.docs.length&&s.metadata&&s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=!!d.data().v);done=isOwner?o:Object.assign(done,o);renderProgress();if(cur)$("dCk").checked=!!done[cur.key]},()=>{});
+  db.collection("extras").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());extras=o;renderExtras()},()=>{});
+  if(uid&&!isOwner){
+    db.doc("data/users/"+uid+"/settings").get().then(s=>{if(!s.exists)return;const d=s.data();if(d.start&&!startDate){startDate=d.start;ls.set("advent-start",startDate)}S.spend=d.spend||S.spend;S.waves=Math.max(d.waves||0,S.waves||0);S.why=[...new Set((d.why||[]).concat(S.why||[]))];S.coping=[...new Set((d.coping||[]).concat(S.coping||[]))];ls.set("advent-settings",S);renderAll()}).catch(()=>{});
+    db.collection("data/users/"+uid+"/lists/pledges").onSnapshot(s=>{s.docs.forEach(d=>pledges[d.id]=d.data().ts||1);ls.set("advent-pledges",pledges);renderProgress();renderCheck()},()=>{});
+    db.doc("data/users/"+uid+"/tags").get().then(t=>{if(t.exists){const d=t.data();for(const g of ["mood","halt","supp"])custom[g]=[...new Set((custom[g]||[]).concat(d[g]||[]))];ls.set("advent-tags",custom);renderOpts()}}).catch(()=>{});
+    db.collection("data/users/"+uid+"/lists/checkins").onSnapshot(s=>{if(!s.docs.length)return;s.docs.forEach(d=>checkins[d.id]=d.data());ls.set("advent-checkins",checkins);renderProgress();renderCheck()},()=>{});
+  }
+})();
+}
+</script>
+</body>
+</html>
